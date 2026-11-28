@@ -2,8 +2,9 @@
   "devices": [
     {
       "codename": "xuanyuan",
-      "device_name": "Xiaomi xuanyuan",
-      "maintainer": "amagi1005-p"
+      "device_name": "Xiaomi 15 Ultra",
+      "maintainer": "amagi1005-p",
+      "support_group": "https://t.me/amagi1005p"
     }
   ]
 }
