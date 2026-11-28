@@ -1,6 +1,6 @@
 name: Update OTA feed
 
-# Watches the SourceForge folder xuanyuan-ota/files/xuanyuan and rewrites
+# Watches the SourceForge folder derpfest-xuanyuan/files/xuanyuan and rewrites
 # xuanyuan.json when a new DerpFest zip shows up there.
 on:
   schedule:
@@ -23,7 +23,7 @@ jobs:
       - name: Rebuild feed from SourceForge
         run: |
           python3 scripts/update_feed.py \
-            --project xuanyuan-ota --folder /xuanyuan \
+            --project derpfest-xuanyuan --folder /xuanyuan \
             --device xuanyuan --version 17 --out xuanyuan.json
       - name: Commit if changed
         run: |
