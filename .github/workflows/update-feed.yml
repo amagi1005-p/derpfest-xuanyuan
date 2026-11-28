@@ -1,0 +1,37 @@
+name: Update OTA feed
+
+# Watches the SourceForge folder xuanyuan-ota/files/xuanyuan and rewrites
+# xuanyuan.json when a new DerpFest zip shows up there.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-feed
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild feed from SourceForge
+        run: |
+          python3 scripts/update_feed.py \
+            --project xuanyuan-ota --folder /xuanyuan \
+            --device xuanyuan --version 17 --out xuanyuan.json
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- xuanyuan.json; then
+            echo "no change"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xuanyuan.json
+          git commit -m "Update feed from SourceForge"
+          git push
