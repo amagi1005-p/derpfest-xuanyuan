@@ -15,6 +15,12 @@ UA = "xuanyuan-ota-feed/1.0"
 NS = {"media": "http://video.search.yahoo.com/mrss/"}
 
 
+
+def _md5(text):
+    """SourceForge's RSS sometimes reports the hash as the literal string "None"."""
+    text = (text or "").strip()
+    return text if re.fullmatch(r"[0-9a-fA-F]{32}", text) else None
+
 def http(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     return urllib.request.urlopen(req, timeout=60)
@@ -84,7 +90,7 @@ def list_folder(project, folder):
             "parent": path.rsplit("/", 1)[0] or "/",
             "url": it.findtext("link").strip(),
             "size": int(mc.get("filesize")),
-            "md5": mc.findtext("media:hash", namespaces=NS),
+            "md5": _md5(mc.findtext("media:hash", namespaces=NS)),
         })
     return out
 
@@ -116,7 +122,7 @@ def main():
         if f["parent"] != folder or not pat.match(f["name"]):
             continue
         prev = old.get(f["name"])
-        if prev and prev.get("size") == f["size"] and prev.get("url") == f["url"]:
+        if prev and prev.get("size") == f["size"] and prev.get("url") == f["url"] and prev.get("id") not in (None, "", "None"):
             entries.append(prev)
             continue
         try:
